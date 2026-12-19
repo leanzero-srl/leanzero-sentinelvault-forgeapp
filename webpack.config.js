@@ -29,9 +29,10 @@ const resolve = {
   extensions: [".js", ".jsx"],
 };
 
-// HTML template that matches the original structure
+// HTML template that matches the original structure. The lang attribute also keeps the tag: webpack's HTML minifier
+// drops a bare <html>, and Forge refuses to deploy a page without one.
 const htmlTemplate = `<!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
