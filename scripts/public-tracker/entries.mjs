@@ -42,6 +42,9 @@ export const COMPONENTS = {
 const JIRA_ON = "It works once a site admin has connected Jira to Sentinel Vault in Atlassian Administration.";
 
 export const ENTRIES = {
+  // 8.27.0: written by the release door on 2026-12-23 (rows: model; review pass: model).
+  "a10e8f9e5ebcd16f": ["When a dialog opened, keyboard focus stayed on the button behind it", "G", {"fold":"known-dialog-keyboard-focus","d":"When a dialog opens, such as Delete on a file or Move the backup to another space, keyboard focus now goes into the dialog right away. Before, it stayed on the button behind the dialog until you pressed Tab, so typing or pressing Enter did not reach the dialog."}],
+
   // 8.26.0: written by the release door on 2026-11-03 (rows: model; review pass: model).
   "231503a75f61bde9": ["A one-step tour showed Step 1 of 1, and the Workflow tab's tour left out its step about who approves pages", "C", {"fold":"known-tour-step-1-of-1","d":"A tour with only one step no longer shows Step 1 of 1. When the space's workflow is on, the Workflow tab's tour now also includes its step about who approves pages, pointing at the button that opens the workflow's own page."}],
   "2d2105fa8ff6fe94": ["On a phone, Elzi's tour of a space's Access Control tab did not fit on the screen", "G", {"fold":"known-tour-tall-cards-phone","d":"This problem is fixed."}],
@@ -591,15 +594,6 @@ export const KNOWN = [
     where: "My work; Space settings, Sealed Files and Access Control tabs.",
     workaround: "Wait a moment and reload the page before you rely on an empty list.",
   },
-  // 2026-12-23: seen live on the development install (a11y.spec 7.4) and offline on the 8.26.0 dialog code
-  // (test/responsive-dom.test.mjs DLG-01); the dialog code is unchanged since 8.26.0. Fix scheduled.
-  {
-    k: "known-dialog-keyboard-focus", c: "G", affects: "8.26.0", fix: "scheduled",
-    t: "When a dialog opens, keyboard focus stays on the button behind it",
-    see: "When you open a dialog, such as Delete on a file or Move the backup to another space, keyboard focus stays on the button behind the dialog until you press Tab. If you type or press Enter straight away, nothing reaches the dialog.",
-    where: "Every Sentinel Vault dialog, when you use the keyboard.",
-    workaround: "Press Tab once after the dialog opens. Focus then moves into the dialog and stays there.",
-  },
 ];
 
 // Known bugs a release closed (folded into that release's note line, so the issue is Done with it).
@@ -712,5 +706,16 @@ export const CLOSED = [
     see: "On a narrow screen, such as Confluence on a phone, the Notifications, Classification and Space admins cards on a space's Access Control tab are too tall for Elzi to show the card, her bubble and herself on the screen at once. The top of the card scrolls out of sight, and Elzi and her bubble end up partly below the bottom of the screen.",
     where: "Space settings (the space's Sentinel Vault page), the Access Control tab tour, on a narrow screen.",
     workaround: "Scroll down to see the rest of Elzi's bubble, or take the tour on a wider screen.",
+  },
+
+  // closed by 8.27.0 (SVT-161), moved out of KNOWN by the release door on 2026-12-23
+  // 2026-12-23: seen live on the development install (a11y.spec 7.4) and offline on the 8.26.0 dialog code
+  // (test/responsive-dom.test.mjs DLG-01); the dialog code is unchanged since 8.26.0. Fix scheduled.
+  {
+    k: "known-dialog-keyboard-focus", c: "G", affects: "8.26.0", fix: "scheduled",
+    t: "When a dialog opens, keyboard focus stays on the button behind it",
+    see: "When you open a dialog, such as Delete on a file or Move the backup to another space, keyboard focus stays on the button behind the dialog until you press Tab. If you type or press Enter straight away, nothing reaches the dialog.",
+    where: "Every Sentinel Vault dialog, when you use the keyboard.",
+    workaround: "Press Tab once after the dialog opens. Focus then moves into the dialog and stays there.",
   },
 ];
