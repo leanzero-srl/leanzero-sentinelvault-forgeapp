@@ -3,8 +3,8 @@
  * that claimed aria-modal without enforcing it: no focus in, no Escape, no focus restore, no
  * trap. This one does all four, and names itself with aria-labelledby on its own title.
  *
- *   - on open: remembers document.activeElement and moves focus INTO the dialog (the first
- *     focusable control, else the container);
+ *   - on open: remembers document.activeElement and, once the dialog is placed and visible, moves
+ *     focus INTO it (the first focusable control, else the container);
  *   - Tab / Shift+Tab cycle inside the dialog;
  *   - Escape closes (unless `busy`); a backdrop mousedown closes too;
  *   - on close (any route): focus returns to the opener.
@@ -88,19 +88,45 @@ export default function Dialog({ title, children, onClose, busy = false, danger 
     return () => ro.disconnect();
   }, []);
 
+  // Not shown until placed (above); focus goes in once it is. Not shown = opacity, never `visibility: hidden`: a
+  // hidden element refuses focus, so focus stayed on the control behind the dialog (2026-12-23), and controls with
+  // `transition: all` stay hidden for another moment after the dialog itself is shown.
+  const visible = top != null || !anchorMode;
+  const focusables = () => Array.from(ref.current?.querySelectorAll(FOCUSABLE) || []);
+  const hasFocus = () => !!ref.current && ref.current.contains(document.activeElement);
+
+  // The opener is remembered once per dialog. A parent that re-renders passes a new onClose; tying this to it
+  // replaced the opener with a control inside the dialog, and closing then had nowhere to return to.
   useEffect(() => {
     openerRef.current = document.activeElement;
-    const focusables = () => Array.from(ref.current?.querySelectorAll(FOCUSABLE) || []);
-    const focusIn = () => {
-      const els = focusables();
-      const target = initialFocus === "container" ? null : (initialFocus === "last" ? els[els.length - 1] : els[0]);
-      // preventScroll (tester 2026-09-30): the panel's frame is as tall as the panel, so focusing
-      // made the BROWSER scroll the Confluence page to the control — before the dialog had moved
-      // next to the click, i.e. to the frame's middle — and the dialog then opened out of view.
-      (target || ref.current)?.focus({ preventScroll: true });
+    return () => {
+      const opener = openerRef.current;
+      if (opener && typeof opener.focus === "function" && document.contains(opener)) requestAnimationFrame(() => opener.focus({ preventScroll: true }));
     };
+  }, []);
+
+  const focusIn = () => {
+    const els = focusables();
+    const target = initialFocus === "container" ? null : (initialFocus === "last" ? els[els.length - 1] : els[0]);
+    // preventScroll (tester 2026-09-30): the panel's frame is as tall as the panel, so focusing
+    // made the BROWSER scroll the Confluence page to the control — before the dialog had moved
+    // next to the click, i.e. to the frame's middle — and the dialog then opened out of view.
+    (target || ref.current)?.focus({ preventScroll: true });
+  };
+  useEffect(() => {
+    if (!visible) return undefined;
     focusIn(); // synchronously (see ActionMenu: rAF alone did not move focus inside the Forge Modal iframe)
-    requestAnimationFrame(() => { if (!ref.current?.contains(document.activeElement)) focusIn(); });
+    const raf = requestAnimationFrame(() => { if (!hasFocus()) focusIn(); });
+    return () => cancelAnimationFrame(raf);
+  }, [visible, initialFocus]);
+
+  // After any render: a pressed button that was disabled or replaced leaves focus on nothing; bring it back in.
+  // Focus on another element (a picker's list, drawn outside the dialog) is left alone.
+  useEffect(() => {
+    if (visible && (!document.activeElement || document.activeElement === document.body)) focusIn();
+  });
+
+  useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") { if (!busy) { e.preventDefault(); e.stopPropagation(); onClose(); } return; }
       if (e.key !== "Tab") return;
@@ -108,20 +134,16 @@ export default function Dialog({ title, children, onClose, busy = false, danger 
       if (els.length === 0) { e.preventDefault(); ref.current?.focus({ preventScroll: true }); return; }
       const first = els[0], last = els[els.length - 1];
       const active = document.activeElement;
-      if (e.shiftKey && (active === first || !ref.current?.contains(active))) { e.preventDefault(); last.focus({ preventScroll: true }); }
-      else if (!e.shiftKey && (active === last || !ref.current?.contains(active))) { e.preventDefault(); first.focus({ preventScroll: true }); }
+      if (e.shiftKey && (active === first || !hasFocus())) { e.preventDefault(); last.focus({ preventScroll: true }); }
+      else if (!e.shiftKey && (active === last || !hasFocus())) { e.preventDefault(); first.focus({ preventScroll: true }); }
     };
     document.addEventListener("keydown", onKey, true);
-    return () => {
-      document.removeEventListener("keydown", onKey, true);
-      const opener = openerRef.current;
-      if (opener && typeof opener.focus === "function" && document.contains(opener)) requestAnimationFrame(() => opener.focus({ preventScroll: true }));
-    };
-  }, [onClose, busy, initialFocus]);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [onClose, busy]);
 
   return createPortal(
     <div className={`sv-dialog-backdrop${top != null ? " is-anchored" : ""}${top != null && hx ? " is-hanchored" : ""}`} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }} data-testid={`${testId}-backdrop`}>
-      <div ref={ref} style={top != null ? { marginTop: `${Math.round(top)}px`, ...(maxH ? { maxHeight: `${maxH}px`, overflowY: "auto" } : {}), ...(hx ? { marginLeft: `${hx.left}px`, maxWidth: `${hx.maxWidth}px` } : {}) } : (anchorMode ? { visibility: "hidden" } : undefined)} className={`sv-dialog${danger ? " danger" : ""} ${className}`.trim()} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-testid={testId}>
+      <div ref={ref} style={top != null ? { marginTop: `${Math.round(top)}px`, ...(maxH ? { maxHeight: `${maxH}px`, overflowY: "auto" } : {}), ...(hx ? { marginLeft: `${hx.left}px`, maxWidth: `${hx.maxWidth}px` } : {}) } : (anchorMode ? { opacity: 0, pointerEvents: "none" } : undefined)} className={`sv-dialog${danger ? " danger" : ""} ${className}`.trim()} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-testid={testId}>
         <h3 className="sv-dialog-title" id={titleId}>{title}</h3>
         {children}
       </div>

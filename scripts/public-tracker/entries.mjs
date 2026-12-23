@@ -591,6 +591,15 @@ export const KNOWN = [
     where: "My work; Space settings, Sealed Files and Access Control tabs.",
     workaround: "Wait a moment and reload the page before you rely on an empty list.",
   },
+  // 2026-12-23: seen live on the development install (a11y.spec 7.4) and offline on the 8.26.0 dialog code
+  // (test/responsive-dom.test.mjs DLG-01); the dialog code is unchanged since 8.26.0. Fix scheduled.
+  {
+    k: "known-dialog-keyboard-focus", c: "G", affects: "8.26.0", fix: "scheduled",
+    t: "When a dialog opens, keyboard focus stays on the button behind it",
+    see: "When you open a dialog, such as Delete on a file or Move the backup to another space, keyboard focus stays on the button behind the dialog until you press Tab. If you type or press Enter straight away, nothing reaches the dialog.",
+    where: "Every Sentinel Vault dialog, when you use the keyboard.",
+    workaround: "Press Tab once after the dialog opens. Focus then moves into the dialog and stays there.",
+  },
 ];
 
 // Known bugs a release closed (folded into that release's note line, so the issue is Done with it).

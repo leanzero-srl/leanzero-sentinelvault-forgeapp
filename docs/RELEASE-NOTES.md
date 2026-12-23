@@ -2,6 +2,14 @@
 
 GENERATED from `src/server/shared/release-notes.js` by `scripts/render-release-notes.mjs`. Do not edit.
 
+## 8.27.0 — 2026-12-23
+
+**Dialogs work from the keyboard as soon as they open**
+
+
+Fixed:
+- When a dialog opens, such as Delete on a file or Move the backup to another space, keyboard focus now goes into the dialog right away. Before, it stayed on the button behind the dialog until you pressed Tab, so typing or pressing Enter did not reach the dialog. Fixes SVT-161.
+
 ## 8.26.0 — 2026-11-03
 
 **Elzi's tours fit on a phone and drop a counter that said nothing**

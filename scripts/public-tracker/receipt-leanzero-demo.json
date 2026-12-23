@@ -679,6 +679,10 @@
     "known-tour-tall-cards-phone": {
       "key": "SVT-160",
       "id": "29938"
+    },
+    "known-dialog-keyboard-focus": {
+      "key": "SVT-161",
+      "id": "30337"
     }
   },
   "permissionScheme": {
@@ -691,7 +695,7 @@
     ],
     "assigned": true
   },
-  "updatedAt": "2026-11-03T17:02:43.361Z",
+  "updatedAt": "2026-12-23T09:30:34.878Z",
   "projectId": "10278",
   "issueTypeScheme": {
     "id": "10636",

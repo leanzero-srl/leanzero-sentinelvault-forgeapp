@@ -12,6 +12,15 @@ const note = (n) => Object.freeze({ ...n, changes: Object.freeze([...(n.changes 
 
 export const RELEASE_NOTES = Object.freeze([
   note({
+    version: "8.27.0",
+    date: "2026-12-23",
+    headline: "Dialogs work from the keyboard as soon as they open",
+    changes: [],
+    fixes: [
+      "When a dialog opens, such as Delete on a file or Move the backup to another space, keyboard focus now goes into the dialog right away. Before, it stayed on the button behind the dialog until you pressed Tab, so typing or pressing Enter did not reach the dialog. Fixes SVT-161.",
+    ],
+  }),
+  note({
     version: "8.26.0",
     date: "2026-11-03",
     headline: "Elzi's tours fit on a phone and drop a counter that said nothing",

@@ -13,6 +13,8 @@
 //   BN-01  the seal-duration menu opens where it can be seen, inside the scrolling body
 //   BN-02  the pinned seal form sits on the scrollport's edge and keyboard focus never lands under it,
 //          including the FIRST tick, which pins the form (breaker round 2: it hid the row just ticked)
+//   DLG-01 a dialog takes keyboard focus when it opens (it stayed on the button behind, 2026-12-23), keeps it
+//          through re-renders, and gives it back to that button on Escape
 //   BRK2-01 the Macro Position switch keeps its pill shape on touch (the 24 px checkbox rule squashed it)
 //
 // Needs Playwright (borrowed from ~/Projects/forge-live-harness, like scripts/responsive/capture.mjs).
@@ -100,7 +102,8 @@ async function open(app, shot, w, h, { touch = false } = {}) {
 
 /** The scenarios below are queued here and run at the end of the file (see "run the scenarios"). */
 const tasks = [];
-const task = (name, fn) => { tasks.push({ name, fn }); };
+const ONLY = process.env.SV_DOM_ONLY || ""; // while iterating: run only the scenarios whose name starts with this
+const task = (name, fn) => { if (name.startsWith(ONLY)) tasks.push({ name, fn }); };
 
 // ── in-page measurements ────────────────────────────────────────────────────────────────────────
 const CONTROL = 'button, input, textarea, select, a[href], label, [role="button"], [role="switch"], [role="option"], [role="radio"], [role="checkbox"], [role="listbox"], [role="menu"], [tabindex]:not([tabindex="-1"])';
@@ -538,6 +541,49 @@ for (const [w, touch] of [[620, true], [754, true], [994, false]]) task(`BRK2-01
   await ctx.close();
 });
 
+// ── DLG-01: keyboard focus goes into the kit Dialog, stays there, and comes back ────────────────────
+// The dialog is hidden until it is placed, and a hidden element refuses focus: moving focus at mount did nothing.
+const focusState = (page, id) => page.evaluate((d) => {
+  const a = document.activeElement; const box = document.querySelector(`[data-testid="${d}"]`);
+  return { inside: !!box && box.contains(a), control: !!a && /^(BUTTON|INPUT|TEXTAREA|A)$/.test(a.tagName), testid: a ? a.getAttribute("data-testid") : null };
+}, id);
+const openByKeyboard = async (page, openerId, dialogId) => {
+  await page.locator(`[data-testid="${openerId}"]`).first().focus();
+  await page.keyboard.press("Enter");
+  await page.locator(`[data-testid="${dialogId}"]`).waitFor({ state: "visible", timeout: 5000 });
+  await sleep(100);
+};
+for (const [app, shot] of [["steward-console", "steward"], ["realm-console", "realm-steward"]]) task(`DLG-01 ${app}`, async () => {
+  const { ctx, page } = await open(app, shot, 994, 900);
+  await openByKeyboard(page, "nux-reset-btn", "nux-reset-dialog");
+  const f = await focusState(page, "nux-reset-dialog");
+  ok(`DLG-01 ${app}: focus is on a control of the dialog, with no Tab pressed (${f.testid})`, f.inside && f.control);
+  for (const key of ["Tab", "Tab", "Tab", "Shift+Tab", "Shift+Tab"]) {
+    await page.keyboard.press(key);
+    ok(`DLG-01 ${app}: ${key} stays in the dialog`, (await focusState(page, "nux-reset-dialog")).inside);
+  }
+  await page.keyboard.press("Escape");
+  await page.locator('[data-testid="nux-reset-dialog"]').waitFor({ state: "detached", timeout: 5000 });
+  await sleep(100);
+  eq(`DLG-01 ${app}: Escape returns focus to the button that opened it`, (await focusState(page, "nux-reset-dialog")).testid, "nux-reset-btn");
+  await ctx.close();
+});
+task("DLG-01 typing in a dialog", async () => {
+  const { ctx, page } = await open("steward-console", "steward", 994, 900);
+  await page.locator('[data-testid="tab-backup"]').click();
+  await page.locator('[data-testid="bk-move"]').waitFor({ state: "visible", timeout: 5000 });
+  await openByKeyboard(page, "bk-move", "bk-move-dialog");
+  eq("DLG-01 typing: focus is on the field", (await focusState(page, "bk-move-dialog")).testid, "bk-move-key");
+  await page.keyboard.type("ADMIN", { delay: 40 }); // every key re-renders the parent, which passes a new onClose
+  eq("DLG-01 typing: every key lands in the field", await page.locator('[data-testid="bk-move-key"]').inputValue(), "ADMIN");
+  eq("DLG-01 typing: focus is still on the field", (await focusState(page, "bk-move-dialog")).testid, "bk-move-key");
+  await page.keyboard.press("Escape");
+  await page.locator('[data-testid="bk-move-dialog"]').waitFor({ state: "detached", timeout: 5000 });
+  await sleep(100);
+  eq("DLG-01 typing: Escape returns focus to the button that opened it", (await focusState(page, "bk-move-dialog")).testid, "bk-move");
+  await ctx.close();
+});
+
 // ── run the scenarios ─────────────────────────────────────────────────────────────────────────────
 // Each scenario is self-contained: its own browser context (own viewport, storage, renderer process),
 // the shared read-only file servers, and every one of its own sleeps and measurements exactly as when they
@@ -555,6 +601,7 @@ await Promise.all(Array.from({ length: Math.min(JOBS, tasks.length) }, async () 
   }
 }));
 eq("every scenario ran", timings.length, tasks.length);
+ok("there are scenarios to run", tasks.length > 0);
 // BR-03 measured, not skipped: on the desktop the reminder check returns early when no reminder is shown;
 // every check site follows a change, so a missing reminder there means the gate measured nothing.
 eq("BR-03 desktop: every reminder check found the reminder shown", floatSkipped, []);
