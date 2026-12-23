@@ -696,7 +696,7 @@
     ],
     "assigned": true
   },
-  "updatedAt": "2026-12-23T10:33:41.295Z",
+  "updatedAt": "2026-12-23T16:49:29.733Z",
   "projectId": "10278",
   "issueTypeScheme": {
     "id": "10636",
@@ -880,12 +880,12 @@
       "negative control": "13 fake broken answers, each failed the verdict",
       "GET /jira/software/c/projects/SVT/issues": 200
     },
-    "provenAt": "2026-12-23T10:33:41.295Z",
+    "provenAt": "2026-12-23T16:49:29.733Z",
     "proofFailures": []
   },
   "verified": {
     "through": "8.27.0",
-    "at": "2026-12-23T10:33:06.429Z",
+    "at": "2026-12-23T16:49:01.912Z",
     "issues": 157,
     "failures": 0
   }
