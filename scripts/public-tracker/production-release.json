@@ -1,6 +1,6 @@
 {
-  "release": "8.26.0",
-  "at": "2026-11-03",
-  "sha": "f2d6edc2",
+  "release": "8.27.0",
+  "at": "2026-12-23",
+  "sha": "85217301",
   "note": "The release production carries and the commit it was deployed from, written by scripts/deploy-prod.sh (release-gate.mjs post) after an eligible production deploy; the public tracker's LAST_VERSION."
 }

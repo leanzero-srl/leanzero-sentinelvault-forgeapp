@@ -53,7 +53,8 @@
     "8.23.0": "11189",
     "8.24.0": "11224",
     "8.25.0": "11225",
-    "8.26.0": "11230"
+    "8.26.0": "11230",
+    "8.27.0": "11328"
   },
   "issues": {
     "02dc09e3ae3c6c5a": {
@@ -695,7 +696,7 @@
     ],
     "assigned": true
   },
-  "updatedAt": "2026-12-23T09:30:34.878Z",
+  "updatedAt": "2026-12-23T10:33:41.295Z",
   "projectId": "10278",
   "issueTypeScheme": {
     "id": "10636",
@@ -825,6 +826,11 @@
       "version": "8.26.0",
       "into": "known-tour-tall-cards-phone",
       "key": "SVT-160"
+    },
+    "a10e8f9e5ebcd16f": {
+      "version": "8.27.0",
+      "into": "known-dialog-keyboard-focus",
+      "key": "SVT-161"
     }
   },
   "public": {
@@ -834,27 +840,27 @@
     "undo": "DELETE /rest/api/3/permissionscheme/10265/permission/11703",
     "proof": {
       "GET /rest/api/3/issue/SVT-1": 200,
-      "GET /rest/api/3/issue/SVT-160": 200,
-      "GET /rest/api/3/issue/ATLAS-2361": 404,
+      "GET /rest/api/3/issue/SVT-161": 200,
+      "GET /rest/api/3/issue/ATLAS-2362": 404,
       "GET /rest/api/3/issue/CRBAK-1": 404,
       "GET /rest/api/3/issue/CRBAK2-1": 404,
       "GET /rest/api/3/issue/CRD-41": 404,
       "GET /rest/api/3/issue/CRS-9": 404,
-      "GET /rest/api/3/issue/CRT-550": 200,
+      "GET /rest/api/3/issue/CRT-577": 200,
       "GET /rest/api/3/issue/CS-1223": 404,
-      "GET /rest/api/3/issue/CST-49": 200,
-      "GET /rest/api/3/issue/DACC-11": 404,
+      "GET /rest/api/3/issue/CST-79": 200,
+      "GET /rest/api/3/issue/DACC-14": 404,
       "GET /rest/api/3/issue/DEMO-1": 404,
       "GET /rest/api/3/issue/DESIGN-1225": 404,
       "GET /rest/api/3/issue/FSD-38": 404,
       "GET /rest/api/3/issue/GROWTH-1226": 404,
-      "GET /rest/api/3/issue/GUARD-105": 404,
+      "GET /rest/api/3/issue/GUARD-113": 404,
       "GET /rest/api/3/issue/HELIOS-1724": 404,
-      "GET /rest/api/3/issue/ITHELP-1223": 404,
+      "GET /rest/api/3/issue/ITHELP-1234": 404,
       "GET /rest/api/3/issue/KAN-1": 404,
       "GET /rest/api/3/issue/LEDGER-1225": 404,
-      "GET /rest/api/3/issue/LICW-55": 404,
-      "GET /rest/api/3/issue/LZMT-385": 200,
+      "GET /rest/api/3/issue/LICW-105": 404,
+      "GET /rest/api/3/issue/LZMT-406": 200,
       "GET /rest/api/3/issue/ORBIT-91": 404,
       "GET /rest/api/3/issue/PAYB-31": 404,
       "GET /rest/api/3/issue/PLATSUP-1222": 404,
@@ -863,24 +869,24 @@
       "GET /rest/api/3/issue/SEC-1225": 404,
       "GET /rest/api/3/issue/VOY-1992": 404,
       "anonymous site-wide search (bounded, all pages): issues per project": {
-        "LZMT": 385,
-        "CRT": 550,
-        "CST": 49,
-        "SVT": 156
+        "SVT": 157,
+        "CRT": 577,
+        "LZMT": 406,
+        "CST": 79
       },
-      "anonymous listing of SVT": "156 issues (receipt holds 156; 已完成 125, Backlog 31)",
+      "anonymous listing of SVT": "157 issues (receipt holds 157; 已完成 126, Backlog 31)",
       "other projects whose scheme lets anyone browse": "CRT,CST,LZMT",
       "public trackers (allowlist)": "CRT,SVT,LZMT,CST",
       "negative control": "13 fake broken answers, each failed the verdict",
       "GET /jira/software/c/projects/SVT/issues": 200
     },
-    "provenAt": "2026-11-03T17:02:43.361Z",
+    "provenAt": "2026-12-23T10:33:41.295Z",
     "proofFailures": []
   },
   "verified": {
-    "through": "8.26.0",
-    "at": "2026-11-03T17:02:16.123Z",
-    "issues": 156,
+    "through": "8.27.0",
+    "at": "2026-12-23T10:33:06.429Z",
+    "issues": 157,
     "failures": 0
   }
 }
