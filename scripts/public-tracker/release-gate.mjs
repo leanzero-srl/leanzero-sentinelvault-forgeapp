@@ -391,6 +391,10 @@ if (cmd === "marketplace-latest") {
   const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]).trim();
   if (branch !== "main") { log(`==> listed ${version}: the checkout is on ${branch}, not main; nothing read or written`); process.exit(3); }
   if (git(["status", "--porcelain", "--", REL(HERE)]).trim()) { log(`==> listed ${version}: ${REL(HERE)} has uncommitted changes; nothing read or written`); process.exit(3); }
+  // The door releases from another checkout and pushes. 2026-12-23: 8.27.0 was listed 11 minutes later, before this checkout
+  // had the door's commits; the older rows then read as a diff nobody reviewed (exit 4) and the tracker waited six hours.
+  if (!gitOk(["fetch", "-q", "origin", "main"])) { log(`==> listed ${version}: could not reach origin to read the released rows; nothing read or written`); process.exit(3); }
+  if (!gitOk(["merge-base", "--is-ancestor", "FETCH_HEAD", "HEAD"]) && !gitOk(["merge", "-q", "--ff-only", "FETCH_HEAD"])) { log(`==> listed ${version}: this checkout is behind origin/main and cannot fast-forward; nothing read or written`); process.exit(3); }
   const reviews = new Set(readdirSync(HERE));
   const plan = await capture(process.execPath, [TRACKER, "plan", "--check-site"]);
   for (const f of readdirSync(HERE)) if (!reviews.has(f) && /^review-\d{4}-\d\d-\d\d(-\d+)?\.md$/.test(f)) rmSync(join(HERE, f), { force: true }); // plan's review file: not a record of this sync

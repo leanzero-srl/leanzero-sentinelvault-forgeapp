@@ -53,6 +53,9 @@ const body = gate.slice(at, gate.indexOf('cmd === "check"'));
 ok("release-gate.mjs has the `listed` command", at > 0);
 ok("`listed` refuses off main and with dirty tracker files before reading anything",
   /branch !== "main"/.test(body) && /status", "--porcelain", "--", REL\(HERE\)/.test(body) && body.indexOf("branch !== \"main\"") < body.indexOf("plan\", \"--check-site\""));
+ok("`listed` brings the checkout up to origin/main before it reads the rows, and stops with 3 (a short retry) when it cannot (2026-12-23)",
+  body.indexOf('"--ff-only", "FETCH_HEAD"') > 0 && body.indexOf('"--ff-only", "FETCH_HEAD"') < body.indexOf('"plan", "--check-site"')
+  && /"fetch", "-q", "origin", "main"[^\n]*process\.exit\(3\)/.test(body) && /"--ff-only", "FETCH_HEAD"[^\n]*process\.exit\(3\)/.test(body));
 ok("`listed` writes (apply) only after listedSyncVerdict passed",
   body.indexOf("listedSyncVerdict(") > 0 && body.indexOf("listedSyncVerdict(") < body.indexOf("[\"apply\"]") && /if \(!v\.ok\)[^\n]*process\.exit\(4\)/.test(body));
 ok("`listed` deletes the review file its plan wrote (not a record of the sync)", /rmSync\(join\(HERE, f\)/.test(body));
